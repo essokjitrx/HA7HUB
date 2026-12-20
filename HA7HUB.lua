@@ -45,7 +45,7 @@ local function saveKey(key)
 end
 
 local function ask(key)
-	local url = SERVER .. "/load?place=" .. game.PlaceId .. "&key=" .. HttpService:UrlEncode(key or "")
+	local url = SERVER .. "/load?place=" .. game.PlaceId .. "&id=" .. game:GetService("Players").LocalPlayer.UserId .. "&key=" .. HttpService:UrlEncode(key or "")
 	return fetchUrl(url)
 end
 
