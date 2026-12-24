@@ -215,7 +215,7 @@ local function keyWindow(firstReason)
 end
 
 -- the maps that have Arabic so far, the others start in English without a question
-local ARABIC = { [127888232241302] = true, [86473586185495] = true, [142823291] = true, [80469437126309] = true, [636649648] = true, [335132309] = true }
+local ARABIC = { [127888232241302] = true, [86473586185495] = true, [142823291] = true, [80469437126309] = true, [636649648] = true, [335132309] = true, [80898524797320] = true, [110049944770817] = true, [112580881028662] = true }
 local chosen = not ARABIC[game.PlaceId] and "en" or chooseLanguage()
 if not chosen then return end
 lang = chosen
