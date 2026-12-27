@@ -81,7 +81,13 @@ local function chooseLanguage()
 	env.HA7AUTO = nil
 	if auto and last then return last end
 
-	local holder = (type(gethui) == "function" and gethui()) or game:GetService("CoreGui")
+	-- not every executor has a working gethui, or lets a script draw in CoreGui
+	local holder
+	for _, find in { function() return gethui() end, function() return game:GetService("CoreGui") end, function() return game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui", 5) end } do
+		local ok, where = pcall(find)
+		if ok and typeof(where) == "Instance" and pcall(function() Instance.new("Folder", where):Destroy() end) then holder = where break end
+	end
+	if not holder then return last or "en" end
 	local old = holder:FindFirstChild("HA7Language")
 	if old then old:Destroy() end
 	-- the window does not wait for the flags: each one appears when it is there
