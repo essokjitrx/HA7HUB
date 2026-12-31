@@ -208,11 +208,12 @@ local function keyWindow(firstReason)
 	local tab = Window:CreateTab({ Name = L("Key", "المفتاح"), Icon = "key" })
 	local sec = tab:CreateSection(L("Enter your key", "حط مفتاحك"))
 	local status = sec:CreateLabel(firstReason or L("This map needs a key", "هذا الماب يحتاج مفتاح"))
+	sec:CreateLabel(L("Free key or premium key: paste it here, then press Check Key", "المفتاح المجاني أو البريميوم: الصقه هنا واضغط تأكيد المفتاح"))
 	local typed = ""
-	sec:CreateInput({ Name = L("Key", "المفتاح"), Placeholder = "HA7-...", Default = "", Callback = function(text)
+	sec:CreateInput({ Name = L("Key", "المفتاح"), Placeholder = "HA7-...  /  HA7P-...", Default = "", Callback = function(text)
 		typed = string.gsub(text or "", "%s", "")
 	end })
-	sec:CreateButton({ Name = L("Copy Key Link", "انسخ رابط المفتاح"), Callback = function()
+	sec:CreateButton({ Name = L("Get Free Key (copy link)", "خذ مفتاح مجاني (نسخ الرابط)"), Callback = function()
 		if setclipboard then setclipboard(SERVER .. "/getkey") end
 		status:SetText(L("Link copied: open it in your browser to get a key (valid 24 hours)", "انتسخ الرابط، افتحه بالمتصفح وخذ مفتاحك (يشتغل 24 ساعة)"))
 	end })
@@ -228,7 +229,7 @@ local function keyWindow(firstReason)
 		elseif body == "HWID_RESET" or body == "KEY_REMOVED" then
 			status:SetText(why(body))
 		elseif body == "KEY_EXPIRED" then
-			status:SetText(L("This key ran out. Get a new one with Copy Key Link", "هذا المفتاح خلص وقته. خذ واحد جديد من زر انسخ رابط المفتاح"))
+			status:SetText(L("This key ran out. Get a new one with Get Free Key", "هذا المفتاح خلص وقته. خذ واحد جديد من زر خذ مفتاح مجاني"))
 		elseif code == 0 then
 			status:SetText(L("Could not reach the server, try again", "السيرفر ما رد، جرب مرة ثانية"))
 		else
