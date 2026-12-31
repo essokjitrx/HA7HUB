@@ -217,6 +217,10 @@ local function keyWindow(firstReason)
 		if setclipboard then setclipboard(SERVER .. "/getkey") end
 		status:SetText(L("Link copied: open it in your browser to get a key (valid 24 hours)", "انتسخ الرابط، افتحه بالمتصفح وخذ مفتاحك (يشتغل 24 ساعة)"))
 	end })
+	sec:CreateButton({ Name = L("Reset HWID in our Discord (copy link)", "ريست HWID من الديسكورد (نسخ الرابط)"), Callback = function()
+		if setclipboard then setclipboard("https://discord.gg/TjTVrby2Gc") end
+		status:SetText(L("Link copied: open it, go to premium-panel and press Reset HWID", "انتسخ الرابط: افتحه، ادخل لوحة البريميوم واضغط ريست HWID"))
+	end })
 	sec:CreateButton({ Name = L("Check Key", "تأكيد المفتاح"), Callback = function()
 		if typed == "" then return status:SetText(L("Type your key first", "اكتب المفتاح أول")) end
 		local code, body = ask(typed)
