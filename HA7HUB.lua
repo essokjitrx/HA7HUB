@@ -51,8 +51,23 @@ local function saveKey(key)
 	end)
 end
 
+-- the number of this device, only sent with a premium key: it helps when the internet at home gets a new address
+local function device()
+	local ok, id = pcall(function() return gethwid() end)
+	return ok and type(id) == "string" and id or ""
+end
+
+-- why a key was refused; nil = an answer that says nothing about the key
+local function why(body)
+	if body == "HWID_RESET" then return L("This script needs an HWID reset: the key is used at another place. Reset it in our Discord (every 48 hours)", "السكربت يحتاج ريست HWID: المفتاح شغال بمكان ثاني. سو ريست من الديسكورد (كل 48 ساعة)") end
+	if body == "KEY_REMOVED" then return L("This key was switched off", "هذا المفتاح توقف") end
+	if body == "KEY_EXPIRED" then return L("Your key ran out, get a new one", "مفتاحك خلص وقته، خذ واحد جديد") end
+	if body == "KEY_REQUIRED" then return L("This map needs a key", "هذا الماب يحتاج مفتاح") end
+end
+
 local function ask(key)
 	local url = SERVER .. "/load?place=" .. game.PlaceId .. "&id=" .. game:GetService("Players").LocalPlayer.UserId .. "&key=" .. HttpService:UrlEncode(key or "")
+	if string.find(string.upper(key or ""), "^HA7P%-") then url = url .. "&hw=" .. HttpService:UrlEncode(device()) end
 	return fetchUrl(url)
 end
 
@@ -210,6 +225,8 @@ local function keyWindow(firstReason)
 			task.wait(0.5)
 			Window:Destroy()
 			run(body)
+		elseif body == "HWID_RESET" or body == "KEY_REMOVED" then
+			status:SetText(why(body))
 		elseif body == "KEY_EXPIRED" then
 			status:SetText(L("This key ran out. Get a new one with Copy Key Link", "هذا المفتاح خلص وقته. خذ واحد جديد من زر انسخ رابط المفتاح"))
 		elseif code == 0 then
@@ -221,7 +238,7 @@ local function keyWindow(firstReason)
 end
 
 -- the maps that have Arabic so far, the others start in English without a question
-local ARABIC = { [127888232241302] = true, [86473586185495] = true, [142823291] = true, [80469437126309] = true, [636649648] = true, [335132309] = true }
+local ARABIC = { [127888232241302] = true, [86473586185495] = true, [142823291] = true, [80469437126309] = true, [636649648] = true, [335132309] = true, [79546208627805] = true, [126371807511901] = true, [126509999114328] = true }
 local chosen = not ARABIC[game.PlaceId] and "en" or chooseLanguage()
 if not chosen then return end
 lang = chosen
@@ -235,7 +252,7 @@ for _, key in keys do
 	for try = 1, 3 do
 		code, body = ask(key)
 		-- a server that did not answer says nothing about the key
-		if code == 200 or body == "NOT_SUPPORTED" or body == "KEY_REQUIRED" or body == "KEY_EXPIRED" then break end
+		if code == 200 or body == "NOT_SUPPORTED" or why(body) then break end
 		if try < 3 then task.wait(1.5) end
 	end
 	if code == 200 or body == "NOT_SUPPORTED" then break end
@@ -245,8 +262,8 @@ if code == 200 then
 	return run(body)
 elseif body == "NOT_SUPPORTED" then
 	return tell(L("This map is not supported yet (", "هذا الماب مو مدعوم لسا (") .. game.PlaceId .. ")")
-elseif body == "KEY_REQUIRED" or body == "KEY_EXPIRED" then
-	return keyWindow(body == "KEY_EXPIRED" and L("Your key ran out, get a new one", "مفتاحك خلص وقته، خذ واحد جديد") or nil)
+elseif why(body) then
+	return keyWindow(why(body))
 end
 
 -- the server did not answer: free maps still load from GitHub
